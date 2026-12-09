@@ -19,7 +19,6 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // Akun 2: Owner (Read-Only Dashboard & Laporan)
-        
         User::create([
             'name' => 'Owner Black Angel',
             'email' => 'owner@blackangel.com',
@@ -27,12 +26,6 @@ class DatabaseSeeder extends Seeder
             'role' => 'owner',
         ]);
 
-        User::create([
-            'name' => 'Owner Black Angel',
-            'email' => 'owner2@blackangel.com',
-            'password' => Hash::make('password123'),
-            'role' => 'owner',
-        ]);
         
     }
 }
