@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Admin Gudang',
             'email' => 'storage@blackangel.com',
             'password' => Hash::make('password123'),
-            'role' => 'warehouse_staff',
+            'role' => 'storage_management',
         ]);
 
         // Akun 2: Owner (Read-Only Dashboard & Laporan)
