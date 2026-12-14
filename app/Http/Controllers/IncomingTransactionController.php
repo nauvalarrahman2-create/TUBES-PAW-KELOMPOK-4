@@ -46,7 +46,7 @@ class IncomingTransactionController extends Controller
             'notes' => 'nullable|string',
         ]);
 
-        $data['transaction_code'] = 'TRX-' . now()->format('YmdHis');
+        $data['transaction_code'] = 'TRX-' . now()->format('YmdHis') . '-' . random_int(100, 999);
         $data['user_id'] = auth()->id();
         $data['status'] = 'Diajukan';
 
@@ -56,24 +56,38 @@ class IncomingTransactionController extends Controller
 
     public function updateStatus(Request $request, IncomingTransaction $transaction)
     {
-        $request->validate(['status' => 'required|in:Diajukan,Diterima,Selesai,Dibatalkan']);
+        $request->validate(['status' => 'required|in:Diterima,Selesai,Dibatalkan']);
         $newStatus = $request->status;
 
-        if ($transaction->status === 'Selesai') {
-            return back()->with('error', 'Transaksi yang sudah selesai tidak dapat diubah.');
-        }
+        $berhasil = DB::transaction(function () use ($transaction, $newStatus) {
+            // ambil data terbaru dan kunci, supaya stok tidak bertambah dua kali
+            $trx = IncomingTransaction::lockForUpdate()->findOrFail($transaction->id);
 
-        DB::transaction(function () use ($transaction, $newStatus) {
-            $transaction->update(['status' => $newStatus]);
+            $allowed = [
+                'Diajukan' => ['Diterima', 'Dibatalkan'],
+                'Diterima' => ['Selesai', 'Dibatalkan'],
+            ];
+
+            if (!in_array($newStatus, $allowed[$trx->status] ?? [])) {
+                return false;
+            }
+
+            $trx->update(['status' => $newStatus]);
 
             if ($newStatus === 'Selesai') {
                 $stock = ProductStock::firstOrCreate(
-                    ['product_id' => $transaction->product_id, 'store_id' => $transaction->store_id],
+                    ['product_id' => $trx->product_id, 'store_id' => $trx->store_id],
                     ['stock' => 0]
                 );
-                $stock->increment('stock', $transaction->quantity);
+                $stock->increment('stock', $trx->quantity);
             }
+
+            return true;
         });
+
+        if (!$berhasil) {
+            return back()->withErrors(['status' => 'Perubahan status tidak diizinkan.']);
+        }
 
         return back()->with('success', "Status transaksi diubah menjadi {$newStatus}.");
     }

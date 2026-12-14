@@ -5,8 +5,8 @@ use Illuminate\Database\Eloquent\Model;
 class IncomingTransaction extends Model
 {
     protected $fillable = [
-        'kode_transaksi', 'id_produk', 'id_toko', 'id_vendor',
-        'id_user', 'jumlah', 'tanggal transaksi barang masuk', 'status', 'notes'
+    'transaction_code', 'product_id', 'store_id', 'vendor_id',
+    'user_id', 'quantity', 'transaction_date', 'status', 'notes',
     ];
     public function product() { return $this->belongsTo(Product::class); }
     public function store() { return $this->belongsTo(Store::class); }

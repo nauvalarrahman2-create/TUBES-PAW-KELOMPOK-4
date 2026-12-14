@@ -4,7 +4,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProductStock extends Model
 {
-    protected $fillable = ['id_produk', 'id_toko', 'stok'];
+    protected $fillable = ['product_id', 'store_id', 'stock'];
+
     public function product() { return $this->belongsTo(Product::class); }
     public function store() { return $this->belongsTo(Store::class); }
 }

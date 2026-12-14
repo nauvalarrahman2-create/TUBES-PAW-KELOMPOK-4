@@ -152,7 +152,7 @@
                         @if(auth()->user()->role === 'storage_management')
                             <td class="no-print">
                                 @if(in_array($trx->status, ['Diajukan', 'Diterima']))
-                                    <form action="{{ route('transactions.updateStatus', $trx) }}" method="POST" class="d-flex gap-1">
+                                    <form action="{{ route('transactions.status', $trx) }}" method="POST" class="d-flex gap-1">
                                         @csrf @method('PATCH')
                                         @if($trx->status == 'Diajukan')
                                             <button name="status" value="Diterima" class="btn btn-bw btn-sm">Terima</button>
