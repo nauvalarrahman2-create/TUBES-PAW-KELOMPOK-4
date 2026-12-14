@@ -14,19 +14,7 @@ class IncomingTransactionController extends Controller
 {
     public function index(Request $request)
     {
-        $query = IncomingTransaction::with(['product', 'store', 'vendor', 'user'])->latest();
-
-        if ($request->filled('start_date') && $request->filled('end_date')) {
-            $query->whereBetween('transaction_date', [$request->start_date, $request->end_date]);
-        }
-        if ($request->filled('store_id')) {
-            $query->where('store_id', $request->store_id);
-        }
-        if ($request->filled('category')) {
-            $query->whereHas('product', fn($q) => $q->where('category', $request->category));
-        }
-
-        $transactions = $query->paginate(10)->withQueryString();
+        $transactions = $this->filteredQuery($request)->paginate(10)->withQueryString();
         $products = Product::all();
         $stores = Store::all();
         $vendors = Vendor::all();
@@ -92,9 +80,9 @@ class IncomingTransactionController extends Controller
         return back()->with('success', "Status transaksi diubah menjadi {$newStatus}.");
     }
 
-    public function exportCsv()
+    public function exportCsv(Request $request)
     {
-        $transactions = IncomingTransaction::with(['product', 'store', 'vendor'])->latest()->get();
+        $transactions = $this->filteredQuery($request)->get();
         $headers = [
             'Content-Type' => 'text/csv',
             'Content-Disposition' => 'attachment; filename="laporan-barang-masuk.csv"',
@@ -118,5 +106,42 @@ class IncomingTransactionController extends Controller
         };
 
         return response()->stream($callback, 200, $headers);
+    }
+
+    private function filteredQuery(Request $request)
+    {
+        $query = IncomingTransaction::with(['product', 'store', 'vendor', 'user']);
+
+        if ($request->filled('start_date')) {
+            $query->whereDate('transaction_date', '>=', $request->start_date);
+        }
+        if ($request->filled('end_date')) {
+            $query->whereDate('transaction_date', '<=', $request->end_date);
+        }
+        if ($request->filled('store_id')) {
+            $query->where('store_id', $request->store_id);
+        }
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        if ($request->filled('channel')) {
+            $query->whereHas('store', fn($q) => $q->where('channel', $request->channel));
+        }
+        if ($request->filled('category')) {
+            $query->whereHas('product', fn($q) => $q->where('category', $request->category));
+        }
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('transaction_code', 'like', "%{$s}%")
+                  ->orWhereHas('product', fn($p) => $p->where('name', 'like', "%{$s}%")
+                                                       ->orWhere('code', 'like', "%{$s}%"));
+            });
+        }
+
+        $sortBy = in_array($request->sort_by, ['transaction_date', 'quantity']) ? $request->sort_by : 'transaction_date';
+        $dir = $request->dir === 'asc' ? 'asc' : 'desc';
+
+        return $query->orderBy($sortBy, $dir)->orderByDesc('id');
     }
 }
