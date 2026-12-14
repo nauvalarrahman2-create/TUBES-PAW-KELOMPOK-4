@@ -4,7 +4,7 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h3 class="fw-bold mb-0">Transaksi Barang Masuk & Laporan</h3>
     <div class="no-print d-flex gap-2">
-        <a href="{{ route('reports.csv') }}" class="btn btn-bw btn-sm">Export CSV</a>
+        <a href="{{ route('reports.csv', request()->query()) }}" class="btn btn-bw btn-sm">Export CSV</a>
         <button onclick="window.print()" class="btn btn-outline-dark btn-sm">Cetak / Export PDF</button>
     </div>
 </div>
@@ -77,11 +77,11 @@
 <!-- Pencarian, Filter & Urutan -->
 <div class="card card-bw mb-3 no-print">
     <div class="card-body">
-        <form method="GET" action="{{ route('transactions.index') }}" class="row g-2">
+                <form method="GET" action="{{ route('transactions.index') }}" class="row g-2">
             <div class="col-md-3">
                 <input type="text" name="search" value="{{ request('search') }}" class="form-control form-control-sm" placeholder="Cari nama / kode produk...">
             </div>
-            <div class="col-md-2">
+            <div class="col-md-3">
                 <select name="category" class="form-select form-select-sm">
                     <option value="">Semua Kategori</option>
                     @foreach($categories as $cat)
@@ -105,12 +105,33 @@
                 </select>
             </div>
             <div class="col-md-2">
+                <select name="store_id" class="form-select form-select-sm">
+                    <option value="">Semua Toko</option>
+                    @foreach($stores as $store)
+                        <option value="{{ $store->id }}" {{ request('store_id') == $store->id ? 'selected' : '' }}>{{ $store->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <input type="date" name="start_date" value="{{ request('start_date') }}" class="form-control form-control-sm" title="Dari tanggal">
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="end_date" value="{{ request('end_date') }}" class="form-control form-control-sm" title="Sampai tanggal">
+            </div>
+            <div class="col-md-3">
                 <select name="sort_by" class="form-select form-select-sm">
                     <option value="transaction_date" {{ request('sort_by') == 'transaction_date' ? 'selected' : '' }}>Urut: Tanggal</option>
                     <option value="quantity" {{ request('sort_by') == 'quantity' ? 'selected' : '' }}>Urut: Jumlah</option>
                 </select>
             </div>
-            <div class="col-md-1">
+            <div class="col-md-3">
+                <select name="dir" class="form-select form-select-sm">
+                    <option value="desc" {{ request('dir') != 'asc' ? 'selected' : '' }}>Terbesar / Terbaru</option>
+                    <option value="asc" {{ request('dir') == 'asc' ? 'selected' : '' }}>Terkecil / Terlama</option>
+                </select>
+            </div>
+            <div class="col-md-2">
                 <button type="submit" class="btn btn-bw btn-sm w-100">Filter</button>
             </div>
         </form>
