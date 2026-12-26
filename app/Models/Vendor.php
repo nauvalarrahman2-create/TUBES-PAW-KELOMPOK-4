@@ -3,8 +3,18 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Vendor extends Model
 {
-    protected $fillable = ['name', 'phone', 'address'];
+    protected $fillable = [
+        'name',
+        'phone',
+        'address',
+    ];
+
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(IncomingTransaction::class);
+    }
 }

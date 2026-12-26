@@ -10,20 +10,24 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Akun 1: Storage Management (Full Akses)
-        User::create([
-            'name' => 'Admin Gudang',
-            'email' => 'storage@blackangel.com',
-            'password' => Hash::make('password123'),
-            'role' => 'storage_management',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'storage@blackangel.com'],
+            [
+                'name' => 'Admin Gudang',
+                'password' => Hash::make('password123'),
+                'role' => 'storage_management',
+            ]
+        );
 
-        // Akun 2: Owner (Read-Only Dashboard & Laporan)
-        User::create([
-            'name' => 'Owner Black Angel',
-            'email' => 'owner@blackangel.com',
-            'password' => Hash::make('password123'),
-            'role' => 'owner',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'owner@blackangel.com'],
+            [
+                'name' => 'Owner Black Angel',
+                'password' => Hash::make('password123'),
+                'role' => 'owner',
+            ]
+        );
+
+        $this->call(DummyDataSeeder::class);
     }
 }
