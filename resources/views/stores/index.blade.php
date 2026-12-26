@@ -29,6 +29,7 @@
 </div>
 
 <div class="card card-bw">
+    <div class="table-responsive">
     <table class="table table-hover mb-0">
         <thead class="table-dark">
             <tr><th>Nama Toko</th><th>Kanal</th><th>Alamat</th><th>Aksi</th></tr>
@@ -49,5 +50,6 @@
             @endforeach
         </tbody>
     </table>
+    </div>
 </div>
 @endsection
